@@ -1,0 +1,380 @@
+{
+ "week": "2026-12-14",
+ "items": [
+  {
+   "day": 0,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 960,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 0,
+   "n": "Muna",
+   "st": "S",
+   "s": 660,
+   "e": 1170,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 0,
+   "n": "Hanan",
+   "st": "S",
+   "s": 960,
+   "e": 1320,
+   "b": null,
+   "note": "training at SOUTH"
+  },
+  {
+   "day": 0,
+   "n": "Masa",
+   "st": "S",
+   "s": 960,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 0,
+   "n": "Helen",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 0,
+   "n": "Ruba",
+   "st": "N",
+   "s": 600,
+   "e": 1080,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 0,
+   "n": "Ayat",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 1,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 1200,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 1,
+   "n": "Muna",
+   "st": "S",
+   "s": 660,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 1,
+   "n": "Hanan",
+   "st": "S",
+   "s": 960,
+   "e": 1320,
+   "b": null,
+   "note": "last day training at SOUTH"
+  },
+  {
+   "day": 1,
+   "n": "Helen",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 1,
+   "n": "Ruba",
+   "st": "N",
+   "s": 600,
+   "e": 1080,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 1,
+   "n": "Ayat",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 2,
+   "n": "Muna",
+   "st": "S",
+   "s": 540,
+   "e": 1230,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 2,
+   "n": "Masa",
+   "st": "S",
+   "s": 720,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 2,
+   "n": "Ruba",
+   "st": "N",
+   "s": 540,
+   "e": 930,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 2,
+   "n": "Ayat",
+   "st": "N",
+   "s": 780,
+   "e": 1200,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 2,
+   "n": "Hanan",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 3,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 3,
+   "n": "Masa",
+   "st": "S",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 3,
+   "n": "Muna",
+   "st": "S",
+   "s": 660,
+   "e": 1200,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 3,
+   "n": "Ruba",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 3,
+   "n": "Ayat",
+   "st": "N",
+   "s": 840,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Helen",
+   "st": "S",
+   "s": 660,
+   "e": 1110,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Masa",
+   "st": "S",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Ruba",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Hanan",
+   "st": "N",
+   "s": 720,
+   "e": 1140,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 4,
+   "n": "Ayat",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 1230,
+   "b": [
+    900,
+    960
+   ],
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Muna",
+   "st": "S",
+   "s": 540,
+   "e": 960,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Masa",
+   "st": "S",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Hanan",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Helen",
+   "st": "N",
+   "s": 600,
+   "e": 1080,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 5,
+   "n": "Ruba",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Maryam",
+   "st": "S",
+   "s": 540,
+   "e": 1230,
+   "b": [
+    900,
+    960
+   ],
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Muna",
+   "st": "S",
+   "s": 600,
+   "e": 960,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Masa",
+   "st": "S",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Hanan",
+   "st": "N",
+   "s": 540,
+   "e": 900,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Helen",
+   "st": "N",
+   "s": 600,
+   "e": 1080,
+   "b": null,
+   "note": ""
+  },
+  {
+   "day": 6,
+   "n": "Ayat",
+   "st": "N",
+   "s": 900,
+   "e": 1320,
+   "b": null,
+   "note": ""
+  }
+ ]
+}

@@ -112,10 +112,14 @@ input:disabled{opacity:.7}
 #aMsg{margin:12px 0 0;font-size:14px}
 .acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.acts .sp{flex:1}
 #fDel{color:var(--warn)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+a.btn.wa{background:#25d366;border-color:#25d366;color:#06301a}
+.pa{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:12px}
+input[type=tel]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px}
+@media(max-width:520px){#staffList .srow{flex-wrap:wrap}#staffList .srow input{flex:1 1 40%}}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:calc(100% - 32px)}
 #toast.on{transform:translate(-50%,0)}
 #toast button{background:none;border:0;color:var(--g);font-weight:700;min-height:36px}
-#setup{background:var(--mist);border-radius:14px;padding:16px;margin-bottom:16px}
 </style>
 </head>
 <body class="ro">
@@ -140,7 +144,6 @@ input:disabled{opacity:.7}
 </div></header>
 
 <main class="band"><div class="wrap">
-<div id="setup" hidden><h2>Connect the database</h2><p class="sub">Put your Supabase URL and publishable key in <b>config.js</b>, then reload.</p></div>
 
 <section class="view" id="v-sched">
   <div class="bar eo">
@@ -166,7 +169,7 @@ input:disabled{opacity:.7}
       <h2>This week as text</h2>
       <p class="sub">Same layout as the group chat: South first, then North.</p>
       <textarea id="out" readonly aria-label="Schedule text"></textarea>
-      <button class="btn pri" id="cpOut">Copy text</button>
+      <div class="bar"><button class="btn pri" id="cpOut">Copy text</button><a class="btn wa" id="waWeek" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></div>
     </div>
     <div class="eo">
       <h2>Import from text</h2>
@@ -183,7 +186,7 @@ input:disabled{opacity:.7}
       <h2>Staff</h2>
       <div id="staffList"></div>
       <div class="srow"><input type="text" id="newStaff" placeholder="New name" aria-label="New name"><button class="btn pri" id="addStaff">Add</button></div>
-      <p class="sub">Renaming someone also renames them on every week's shifts.</p>
+      <p class="sub">Renaming someone also renames them on every week's shifts. Numbers are only seen by managers; a 10-digit number gets +1 added.</p>
     </div>
     <div>
       <h2>Stores</h2>
@@ -223,16 +226,13 @@ input:disabled{opacity:.7}
   <form class="md" id="amd" role="dialog" aria-modal="true" aria-labelledby="aTitle">
     <h2 id="aTitle">Manager sign in</h2>
     <p class="sub">Staff don't need to sign in to see the schedule.</p>
-    <label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email" required>
-    <label for="aPass">Password</label><input type="password" id="aPass" autocomplete="current-password" minlength="6" required>
+    <label for="aPass">Manager password</label><input type="password" id="aPass" autocomplete="current-password" required>
     <p id="aMsg" class="sub"></p>
-    <div class="acts"><button type="button" class="btn" id="aUp">Create account</button><span class="sp"></span><button type="button" class="btn" id="aCancel">Cancel</button><button type="submit" class="btn pri">Sign in</button></div>
+    <div class="acts"><span class="sp"></span><button type="button" class="btn" id="aCancel">Cancel</button><button type="submit" class="btn pri">Sign in</button></div>
   </form>
 </div>
 <div id="toast" role="status"></div>
 
-<script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -282,8 +282,8 @@ function parse(txt){
 
 /* ---- state ---- */
 let ui={};try{ui=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
-const S={staff:[],stores:[{id:'S',name:'South',tag:''},{id:'N',name:'North',tag:'NORTH'}],weeks:{},cur:ui.cur||toKey(mondayOf(new Date())),tab:ui.tab||'sched'};
-let canEdit=false,user=null;
+const S={phones:{},staff:[],stores:[{id:'S',name:'South',tag:''},{id:'N',name:'North',tag:'NORTH'}],weeks:{},cur:ui.cur||toKey(mondayOf(new Date())),tab:ui.tab||'sched'};
+let canEdit=false;
 const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify({cur:S.cur,tab:S.tab}))}catch(e){}};
 const wk=()=>S.weeks[S.cur]||empty();
 const undo=[];
@@ -293,39 +293,31 @@ function toast(m,u){const el=$('#toast');el.innerHTML=esc(m)+(u?'<button id="tUn
 function live(state,txt){$('#live').className=state;$('#liveT').textContent=txt}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Copied':'Copy blocked: select the text and copy it')}}
 
-/* ---- database ---- */
-const C=window.ALSALAM_CONFIG||{};
-const ready=C.url&&C.key&&!/YOUR_/.test(C.url+C.key)&&window.supabase;
-const sb=ready?window.supabase.createClient(C.url,C.key):null;
-const fromRow=r=>({id:r.id,n:r.staff_name,st:r.store,s:r.start_min,e:r.end_min,b:r.break_start==null?null:[r.break_start,r.break_end],note:r.note||''});
-const toRow=(x,k,d)=>({week_start:k,day:d,staff_name:x.n,store:x.st,start_min:x.s,end_min:x.e,break_start:x.b?x.b[0]:null,break_end:x.b?x.b[1]:null,note:x.note||''});
-async function fetchWeek(k){const{data,error}=await sb.from('shifts').select('*').eq('week_start',k);if(error)throw error;const days=empty();data.forEach(r=>days[r.day].push(fromRow(r)));return days}
-async function loadWeek(){if(!sb)return;const k=S.cur;try{const w=await fetchWeek(k);S.weeks[k]=w;if(k===S.cur)render();live('ok','Live · saved online')}catch(e){live('err','Can’t reach the database');console.error(e)}}
-async function loadMeta(){
-  const[st,sf]=await Promise.all([sb.from('stores').select('*').order('sort'),sb.from('staff').select('name').order('name')]);
-  if(!st.error&&st.data.length)S.stores=st.data;
-  if(!sf.error)S.staff=sf.data.map(r=>r.name);
-}
-async function run(p,okMsg,u){const{error}=await p;if(error){toast(error.message.includes('row-level')?'This account can’t edit':'Couldn’t save: '+error.message);await loadWeek();return false}await loadWeek();if(okMsg)toast(okMsg,u);return true}
-async function replaceWeek(k,days){
-  const del=await sb.from('shifts').delete().eq('week_start',k);if(del.error)return del;
-  const rows=days.flatMap((l,d)=>l.map(x=>toRow(x,k,d)));
-  return rows.length?sb.from('shifts').insert(rows):{error:null};
-}
-async function ensureStaff(names){const add=[...new Set(names)].filter(n=>!S.staff.includes(n));if(!add.length)return;await sb.from('staff').upsert(add.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true});S.staff.push(...add)}
+/* ---- server ---- */
+const TK='alsalam.token';
+let token='';try{token=localStorage.getItem(TK)||''}catch(e){}
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error(j.error||('Error '+r.status));err.status=r.status;throw err}
+  return j}
+async function fetchWeek(k){const j=await api('/api/week?w='+k);const days=empty();j.shifts.forEach(x=>{if(days[x.day])days[x.day].push(x)});return days}
+let lastSig='';
+async function loadWeek(){const k=S.cur;try{const w=await fetchWeek(k);S.weeks[k]=w;const sig=k+JSON.stringify(w);if(k===S.cur&&sig!==lastSig){lastSig=sig;render()}live('ok','Live · saved online')}catch(e){live('err','Can’t reach the server');console.error(e)}}
+async function loadMeta(){const j=await api('/api/meta');if(j.stores&&j.stores.length)S.stores=j.stores;S.staff=j.staff||[];S.phones=j.phones||{}}
+async function write(body,okMsg,u){
+  try{await api('/api/write',body);await loadWeek();if(okMsg)toast(okMsg,u);return true}
+  catch(e){if(e.status===401){setManager(false,true);toast('Please sign in again')}else toast('Couldn’t save: '+e.message);await loadWeek();return false}}
+const replaceWeek=(k,days)=>({op:'replaceWeek',week:k,items:days.flatMap((l,d)=>l.map(x=>({n:x.n,st:x.st,s:x.s,e:x.e,b:x.b,note:x.note,day:d})))});
+async function ensureStaff(names){const add=[...new Set(names)].filter(n=>!S.staff.includes(n));if(!add.length)return;try{await api('/api/write',{op:'staffAdd',names:add});S.staff.push(...add)}catch(e){}}
 function snap(){undo.push({k:S.cur,w:JSON.parse(JSON.stringify(wk()))});if(undo.length>30)undo.shift()}
-async function doUndo(){const u=undo.pop();if(!u)return;S.cur=u.k;saveUi();await run(replaceWeek(u.k,u.w),'Undone')}
+async function doUndo(){const u=undo.pop();if(!u)return;S.cur=u.k;saveUi();await write(replaceWeek(u.k,u.w),'Undone')}
 
-/* ---- auth ---- */
-async function refreshAuth(){
-  const{data}=await sb.auth.getSession();user=data.session?.user||null;canEdit=false;
-  if(user){const r=await sb.rpc('is_editor');canEdit=!r.error&&r.data===true}
-  document.body.classList.toggle('ro',!canEdit);
-  $('#who').textContent=user?user.email:'';$('#authBtn').textContent=user?'Sign out':'Manager sign in';
-  if(user&&!canEdit)toast('Signed in, but this account isn’t a manager yet');
-  if(!canEdit&&S.tab==='staff')setTab('sched');
-  render();
-}
+/* ---- manager sign-in ---- */
+function setManager(on,forget){canEdit=on;if(forget){token='';try{localStorage.removeItem(TK)}catch(e){}}
+  document.body.classList.toggle('ro',!canEdit);$('#who').textContent=canEdit?'Manager':'';$('#authBtn').textContent=canEdit?'Sign out':'Manager sign in';
+  if(!canEdit&&S.tab==='staff')setTab('sched');render()}
+async function checkToken(){if(!token)return;try{await api('/api/login');setManager(true);loadMeta().then(render)}catch(e){if(e.status===401)setManager(false,true)}}
 
 /* ---- text output ---- */
 const storeOf=id=>S.stores.find(s=>s.id===id)||S.stores[0];
@@ -338,6 +330,8 @@ function weekText(){const m=fromKey(S.cur);
 function personText(n){const m=fromKey(S.cur);
   return `${n}, week of ${mon3(m)} ${m.getDate()}\n`+wk().map((l,i)=>{const d=addDays(m,i);const ss=l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s);
     return `${sh3(i)} ${mon3(d)} ${d.getDate()}: `+(ss.length?ss.map(x=>{const t=storeOf(x.st).tag;return `${t12(x.s)}-${t12(x.e)}${brk(x)}${t?' '+t:''}`}).join(', '):'off')}).join('\n')}
+
+const wa=(text,phone)=>`https://wa.me/${phone||''}?text=${encodeURIComponent(text)}`;
 
 /* ---- render ---- */
 const A0=420,A1=1380;const pct=m=>Math.max(0,Math.min(100,(m-A0)/(A1-A0)*100));
@@ -356,11 +350,11 @@ function renderPeople(){const w=wk();
   const rows=names.map(n=>{const per=w.map(l=>l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s));const all=per.flat();
     const hS=all.filter(x=>x.st==='S').reduce((a,x)=>a+hrs(x),0),hN=all.filter(x=>x.st!=='S').reduce((a,x)=>a+hrs(x),0);return{n,per,hS,hN,t:hS+hN}}).sort((a,b)=>b.t-a.t);
   const max=Math.max(1,...rows.map(r=>r.t));
-  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}-${t12(x.e)}`).join('<br>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<button class="btn" data-copyp="${esc(r.n)}" style="margin-top:12px;width:100%">Copy ${esc(r.n)}'s week</button>`:''}</article>`).join('')}
+  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}-${t12(x.e)}`).join('<br>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<div class="pa"><button class="btn" data-copyp="${esc(r.n)}">Copy</button><a class="btn wa eo" href="${esc(wa(personText(r.n),S.phones[r.n]))}" target="_blank" rel="noopener">WhatsApp ${esc(r.n)}${S.phones[r.n]?'':' (pick chat)'}</a></div>`:''}</article>`).join('')}
 function renderStaff(){
-  $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><button class="btn" data-del="${i}">Remove</button></div>`).join('');
+  $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><input type="tel" id="sp${i}" value="${esc(S.phones[n]||'')}" data-ph="${i}" aria-label="${esc(n)}'s WhatsApp number" placeholder="WhatsApp number" inputmode="tel"><button class="btn" data-del="${i}">Remove</button></div>`).join('');
   $('#storeList').innerHTML=S.stores.map((s,i)=>`<div class="srow"><input type="text" id="stn${i}" value="${esc(s.name)}" data-stn="${i}" aria-label="Store name"><input type="text" id="stt${i}" value="${esc(s.tag)}" data-stt="${i}" aria-label="Text label" placeholder="No label"></div>`).join('')}
-function render(){renderHead();renderDays();renderPeople();$('#out').value=weekText();renderStaff();$('#undo').disabled=!undo.length}
+function render(){renderHead();renderDays();renderPeople();$('#out').value=weekText();$('#waWeek').href=wa(weekText());renderStaff();$('#undo').disabled=!undo.length}
 function setTab(v){S.tab=v;saveUi();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
 function goWeek(k){S.cur=k;saveUi();render();loadWeek()}
 
@@ -388,26 +382,27 @@ async function saveEd(){let n=$('#fName').value;
   let b=null;if($('#fB').checked){b=[+$('#fBS').value,+$('#fBE').value];if(!(b[0]>=s&&b[1]<=e&&b[1]>b[0])){toast('Break must sit inside the shift');return}}
   const x={n,st:ed.st,s,e,b,note:$('#fNote').value.trim()};const{d,id,rep}=ed;
   snap();closeEd();await ensureStaff([n]);
-  if(id)await run(sb.from('shifts').update({...toRow(x,S.cur,d),updated_at:new Date().toISOString()}).eq('id',id),'Shift updated',true);
-  else await run(sb.from('shifts').insert([...rep].map(dd=>toRow(x,S.cur,dd))),`Added on ${rep.size} day${rep.size>1?'s':''}`,true)}
+  if(id)await write({op:'update',id,week:S.cur,item:{...x,day:d}},'Shift updated',true);
+  else await write({op:'add',week:S.cur,items:[...rep].map(dd=>({...x,day:dd}))},`Added on ${rep.size} day${rep.size>1?'s':''}`,true)}
 
-function openAuth(){$('#aMsg').textContent='';$('#aov').classList.add('on');$('#aEmail').focus()}
+function openAuth(){$('#aMsg').textContent='';$('#aov').classList.add('on');$('#aPass').focus()}
 const closeAuth=()=>$('#aov').classList.remove('on');
 
 /* ---- events ---- */
 $('#md').addEventListener('submit',e=>{e.preventDefault();saveEd()});
-$('#amd').addEventListener('submit',async e=>{e.preventDefault();$('#aMsg').textContent='Signing in…';
-  const{error}=await sb.auth.signInWithPassword({email:$('#aEmail').value.trim(),password:$('#aPass').value});
-  if(error){$('#aMsg').textContent=error.message;return}closeAuth();$('#aPass').value=''});
+$('#amd').addEventListener('submit',async e=>{e.preventDefault();$('#aMsg').textContent='Checking…';
+  try{const j=await api('/api/login',{password:$('#aPass').value});token=j.token;try{localStorage.setItem(TK,token)}catch(_){}
+    closeAuth();$('#aPass').value='';setManager(true);toast('Signed in as manager');loadMeta().then(render)}
+  catch(err){$('#aMsg').textContent=err.message}});
 ['#fS','#fE','#fB','#fBS','#fBE','#fName'].forEach(s=>$(s).addEventListener('change',prev));
 ['#ov','#aov'].forEach(s=>$(s).addEventListener('click',e=>{if(e.target===$(s)){closeEd();closeAuth()}}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEd();closeAuth()}});
 document.addEventListener('change',async e=>{const t=e.target,ds=t.dataset;if(!canEdit)return;
   if(ds.ren!=null){const old=S.staff[+ds.ren],nw=t.value.trim();if(!nw||nw===old){t.value=old;return}
-    const a=await sb.from('staff').update({name:nw}).eq('name',old);if(a.error){toast('Couldn’t rename: '+a.error.message);t.value=old;return}
-    await sb.from('shifts').update({staff_name:nw}).eq('staff_name',old);await loadMeta();await loadWeek();toast(`Renamed to ${nw}`)}
+    if(await write({op:'staffRename',from:old,to:nw},`Renamed to ${nw}`)){await loadMeta();render()}else t.value=old}
+  else if(ds.ph!=null){const n=S.staff[+ds.ph];if(await write({op:'staffPhone',name:n,phone:t.value},t.value.trim()?`Saved ${n}'s number`:`Removed ${n}'s number`)){await loadMeta();render()}}
   else if(ds.stn!=null||ds.stt!=null){const i=+(ds.stn??ds.stt),s=S.stores[i];const patch=ds.stn!=null?{name:t.value.trim()||s.name}:{tag:t.value.trim()};
-    const r=await sb.from('stores').update(patch).eq('id',s.id);if(r.error){toast('Couldn’t save');return}Object.assign(s,patch);render()}});
+    if(await write({op:'store',id:s.id,...patch})){Object.assign(s,patch);render()}}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
   if(ds.v)setTab(ds.v);
   else if(ds.add!=null)openEd(+ds.add,null);
@@ -415,41 +410,32 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   else if(ds.copyp)copy(personText(ds.copyp));
   else if(ds.st){ed.st=ds.st;seg()}
   else if(ds.rep!=null){const d=+ds.rep;if(d===ed.d)return;ed.rep.has(d)?ed.rep.delete(d):ed.rep.add(d);chips()}
-  else if(ds.del!=null){const n=S.staff[+ds.del];const r=await sb.from('staff').delete().eq('name',n);if(r.error){toast('Couldn’t remove');return}await loadMeta();render();toast(`${n} removed from staff (their shifts stay)`)}
+  else if(ds.del!=null){const n=S.staff[+ds.del];if(await write({op:'staffRemove',name:n},`${n} removed from staff (their shifts stay)`)){await loadMeta();render()}}
   else switch(t.id){
     case'prev':case'next':goWeek(toKey(addDays(fromKey(S.cur),t.id==='prev'?-7:7)));break;
     case'today':goWeek(toKey(mondayOf(new Date())));break;
     case'undo':case'tUndo':doUndo();break;
     case'fCancel':closeEd();break;
-    case'fDel':{const id=ed.id;snap();closeEd();await run(sb.from('shifts').delete().eq('id',id),'Shift deleted',true);break}
+    case'fDel':{const id=ed.id;snap();closeEd();await write({op:'delete',id},'Shift deleted',true);break}
     case'cpPrev':{let p;try{p=await fetchWeek(toKey(addDays(fromKey(S.cur),-7)))}catch(_){toast('Couldn’t load last week');break}
-      if(!p.flat().length){toast('Last week has no shifts');break}snap();await run(replaceWeek(S.cur,p),'Copied last week',true);break}
-    case'clr':if(!wk().flat().length){toast('Week is already empty');break}snap();await run(sb.from('shifts').delete().eq('week_start',S.cur),'Week cleared',true);break;
+      if(!p.flat().length){toast('Last week has no shifts');break}snap();await write(replaceWeek(S.cur,p),'Copied last week',true);break}
+    case'clr':if(!wk().flat().length){toast('Week is already empty');break}snap();await write({op:'clearWeek',week:S.cur},'Week cleared',true);break;
     case'cpTxt':case'cpOut':copy(weekText());break;
     case'imp':{const days=parse($('#inp').value);const c=days.flat().length;if(!c){toast('No shifts found in that text');break}
-      snap();await ensureStaff(days.flat().map(x=>x.n));if(await run(replaceWeek(S.cur,days),`Imported ${c} shifts`,true))$('#inp').value='';break}
+      snap();await ensureStaff(days.flat().map(x=>x.n));if(await write(replaceWeek(S.cur,days),`Imported ${c} shifts`,true))$('#inp').value='';break}
     case'addStaff':{const n=$('#newStaff').value.trim();if(!n)break;if(S.staff.includes(n)){toast('Already on staff');break}
-      const r=await sb.from('staff').insert({name:n});if(r.error){toast('Couldn’t add');break}$('#newStaff').value='';await loadMeta();render();break}
-    case'authBtn':if(user){await sb.auth.signOut()}else openAuth();break;
+      if(await write({op:'staffAdd',names:[n]})){$('#newStaff').value='';await loadMeta();render()}break}
+    case'authBtn':if(canEdit){setManager(false,true);S.phones={};render();toast('Signed out')}else openAuth();break;
     case'aCancel':closeAuth();break;
-    case'aUp':{const email=$('#aEmail').value.trim(),password=$('#aPass').value;if(!email||password.length<6){$('#aMsg').textContent='Enter an email and a password of 6+ characters';break}
-      const{data,error}=await sb.auth.signUp({email,password});
-      $('#aMsg').textContent=error?error.message:(data.session?'Account created.':'Check your email to confirm the account, then sign in.');break}
   }});
 $('#newStaff').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addStaff').click()});
 
 /* ---- start ---- */
 setTab(S.tab==='staff'?'sched':S.tab);render();
-if(!sb){$('#setup').hidden=false;live('err','Not connected')}
-else{
-  loadMeta().then(()=>{render();return loadWeek()}).catch(()=>live('err','Can’t reach the database'));
-  refreshAuth();
-  sb.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));
-  let rt;const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{loadMeta().then(loadWeek)},300)};
-  sb.channel('schedule').on('postgres_changes',{event:'*',schema:'public',table:'shifts'},again)
-    .on('postgres_changes',{event:'*',schema:'public',table:'staff'},again)
-    .on('postgres_changes',{event:'*',schema:'public',table:'stores'},again).subscribe();
-}
+loadMeta().then(()=>{render();return loadWeek()}).catch(()=>live('err','Can’t reach the server'));
+checkToken();
+setInterval(()=>{if(document.visibilityState==='visible'&&!ed)loadWeek()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadWeek()});
 }
 </script>
 </body>
