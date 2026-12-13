@@ -282,7 +282,7 @@ function parse(txt){
 
 /* ---- state ---- */
 let ui={};try{ui=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
-const S={phones:{},staff:[],stores:[{id:'S',name:'South',tag:''},{id:'N',name:'North',tag:'NORTH'}],weeks:{},cur:ui.cur||toKey(mondayOf(new Date())),tab:ui.tab||'sched'};
+const S={phones:{},staff:[],stores:[{id:'S',name:'South',tag:''},{id:'N',name:'North',tag:'NORTH'}],weeks:{},cur:toKey(mondayOf(new Date())),tab:ui.tab||'sched'};
 let canEdit=false;
 const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify({cur:S.cur,tab:S.tab}))}catch(e){}};
 const wk=()=>S.weeks[S.cur]||empty();
@@ -432,7 +432,11 @@ $('#newStaff').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addStaff').
 
 /* ---- start ---- */
 setTab(S.tab==='staff'?'sched':S.tab);render();
-loadMeta().then(()=>{render();return loadWeek()}).catch(()=>live('err','Can’t reach the server'));
+loadMeta().then(()=>{render();return loadWeek()}).then(async()=>{
+  // Nothing posted for this week yet? Open next week if it has shifts.
+  if(wk().flat().length)return;const nk=toKey(addDays(fromKey(S.cur),7));
+  try{const n=await fetchWeek(nk);if(n.flat().length){S.weeks[nk]=n;goWeek(nk)}}catch(e){}
+}).catch(()=>live('err','Can’t reach the server'));
 checkToken();
 setInterval(()=>{if(document.visibilityState==='visible'&&!ed)loadWeek()},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadWeek()});
