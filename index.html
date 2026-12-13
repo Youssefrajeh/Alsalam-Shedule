@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alsalam shift schedule</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6360,#9fb0a8);--line:light-dark(#e1e7e3,#1f3329);--card:light-dark(#fff,#0c1d15);--mist:light-dark(#eafaf2,#10291d);--g:#1e9c3a;--n:#e3231b;--warn:light-dark(#b45309,#fbbf24)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.05}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.sub{font-size:14px;color:var(--mute);margin:0}
+body.ro .eo{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--g);color:#fff;padding-top:16px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{height:64px;width:auto;background:#fff;border-radius:14px;padding:4px 8px;display:block}
+.auth{display:flex;align-items:center;gap:8px;font-size:14px}
+.auth button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-top:10px}
+header h1{font-size:clamp(30px,5vw,46px)}
+.wk{display:flex;align-items:center;gap:8px;margin-top:12px}
+.wk button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px;line-height:1}
+#wkLabel{font-weight:600;font-size:18px;min-width:13ch;text-align:center}
+#today{width:auto!important;border-radius:22px!important;padding:0 14px;font-size:15px!important;font-weight:600}
+.stats{display:flex;gap:clamp(18px,4vw,36px)}
+.stats div{display:flex;flex-direction:column}
+.stats .fig{font-size:clamp(32px,5vw,48px);font-weight:700}
+.stats span:last-child{font-size:14px;opacity:.9}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+main{padding-block:18px 56px}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#live{display:inline-flex;align-items:center;gap:6px}
+#live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+#live.ok i{background:var(--g)}#live.err i{background:var(--warn)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.day{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px}
+.day.now{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.dh{display:flex;align-items:center;gap:10px;min-height:44px}
+.dh div{flex:1;display:flex;flex-direction:column;gap:2px}
+.dh h2{font-size:21px}
+.dh small{color:var(--mute);font-size:14px}
+.st{margin-top:12px}
+.st h3{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.st h3 i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;padding:9px 11px;border:0;border-radius:11px;background:var(--mist);margin-bottom:6px}
+body.ro .sh{cursor:default}
+.sh b{font-weight:600}
+.sh .t{font-variant-numeric:tabular-nums;font-weight:500}
+.sh .nt{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.sh .nt.w{color:var(--warn);font-weight:600}
+.trk{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);position:relative;margin-top:5px;overflow:hidden}
+.trk span,.trk em{position:absolute;top:0;bottom:0}
+.trk span{border-radius:3px;background:var(--c)}
+.trk em{background:var(--mist)}
+.empty{color:var(--mute);font-size:14px;margin:14px 0 2px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px;margin-top:14px}
+.pc{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.pc .hd{display:flex;align-items:baseline;gap:6px}
+.pc h2{font-size:21px;flex:1}
+.pc .fig{font-size:32px;font-weight:700}
+.hb{height:8px;border-radius:4px;background:var(--line);margin:10px 0 4px;overflow:hidden;display:flex}
+.hb span{background:var(--c)}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:13px;text-align:center;margin-top:10px}
+.wd div{background:var(--mist);border-radius:8px;padding:6px 1px;line-height:1.3;border-top:3px solid var(--c)}
+.wd div.off{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+.wd b{display:block;font-weight:600}
+
+.cols,.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.cols h2,.grid2 h2{font-size:24px;margin-bottom:8px}
+textarea{width:100%;min-height:420px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);font-size:16px;line-height:1.45;resize:vertical;margin:10px 0}
+.srow{display:flex;gap:8px;margin-bottom:8px}
+.srow input{flex:1}
+select,input[type=text],input[type=email],input[type=password]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px}
+input:disabled{opacity:.7}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.on{display:flex}
+.md{background:var(--bg);width:min(100%,520px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.ov{align-items:center}.md{border-radius:20px}}
+.md h2{font-size:24px}
+.md label{display:block;font-size:14px;font-weight:600;margin:14px 0 5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chips button{min-height:42px;min-width:50px;padding:0 10px;border-radius:21px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chk{display:flex!important;align-items:center;gap:10px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
+#fPrev{font-weight:600;color:var(--g);margin:14px 0 0}
+#aMsg{margin:12px 0 0;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.acts .sp{flex:1}
+#fDel{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;display:flex;gap:12px;align-items:center;transition:transform .2s;z-index:20;max-width:calc(100% - 32px)}
+#toast.on{transform:translate(-50%,0)}
+#toast button{background:none;border:0;color:var(--g);font-weight:700;min-height:36px}
+#setup{background:var(--mist);border-radius:14px;padding:16px;margin-bottom:16px}
+</style>
+</head>
+<body class="ro">
+
+<header class="band"><div class="wrap">
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="Al Salam Supermarket">
+    <div class="auth"><span id="who"></span><button id="authBtn">Manager sign in</button></div>
+  </div>
+  <div class="top">
+    <div>
+      <h1>Shift schedule</h1>
+      <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wkLabel"></span><button id="next" aria-label="Next week">›</button><button id="today">This week</button></div>
+    </div>
+    <div class="stats">
+      <div><span class="fig" id="stH">0</span><span>hours</span></div>
+      <div><span class="fig" id="stS">0</span><span>shifts</span></div>
+      <div><span class="fig" id="stP">0</span><span>people</span></div>
+    </div>
+  </div>
+  <nav role="tablist"><button data-v="sched" role="tab">Schedule</button><button data-v="people" role="tab">Hours</button><button data-v="text" role="tab">Text</button><button data-v="staff" role="tab" class="eo">Staff</button></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div id="setup" hidden><h2>Connect the database</h2><p class="sub">Put your Supabase URL and publishable key in <b>config.js</b>, then reload.</p></div>
+
+<section class="view" id="v-sched">
+  <div class="bar eo">
+    <button class="btn" id="cpPrev">Copy last week</button>
+    <button class="btn" id="clr">Clear week</button>
+    <button class="btn" id="undo" disabled>Undo</button>
+  </div>
+  <div class="bar">
+    <button class="btn pri" id="cpTxt">Copy as text</button>
+  </div>
+  <p class="sub"><span id="live"><i></i><span id="liveT">Connecting…</span></span><span class="eo"> · Tap a shift to edit it.</span></p>
+  <div class="days" id="days"></div>
+</section>
+
+<section class="view" id="v-people">
+  <p class="sub">Hours after breaks. Each card's bar is split by store, green for South and red for North.</p>
+  <div class="pp" id="pp"></div>
+</section>
+
+<section class="view" id="v-text">
+  <div class="cols">
+    <div>
+      <h2>This week as text</h2>
+      <p class="sub">Same layout as the group chat: South first, then North.</p>
+      <textarea id="out" readonly aria-label="Schedule text"></textarea>
+      <button class="btn pri" id="cpOut">Copy text</button>
+    </div>
+    <div class="eo">
+      <h2>Import from text</h2>
+      <p class="sub">Paste a schedule in the usual format. Shifts after the blank line in each day count as North.</p>
+      <textarea id="inp" aria-label="Paste schedule text" placeholder="Monday December 14&#10;Maryam 9-4&#10;&#10;Helen 9-3 NORTH"></textarea>
+      <button class="btn" id="imp">Replace this week with pasted text</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-staff">
+  <div class="grid2">
+    <div>
+      <h2>Staff</h2>
+      <div id="staffList"></div>
+      <div class="srow"><input type="text" id="newStaff" placeholder="New name" aria-label="New name"><button class="btn pri" id="addStaff">Add</button></div>
+      <p class="sub">Renaming someone also renames them on every week's shifts.</p>
+    </div>
+    <div>
+      <h2>Stores</h2>
+      <div id="storeList"></div>
+      <p class="sub">The label is added to the end of each shift line in the text. Leave it empty for the main store.</p>
+    </div>
+  </div>
+</section>
+</div></main>
+
+<div class="ov" id="ov">
+  <form class="md" id="md" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <h2 id="edTitle">New shift</h2>
+    <label for="fName">Person</label>
+    <select id="fName"></select>
+    <input type="text" id="fNew" placeholder="Type the new name" aria-label="New person's name" hidden style="margin-top:8px">
+    <label>Store</label>
+    <div class="seg" id="fSt"></div>
+    <div class="two">
+      <div><label for="fS">Start</label><select id="fS"></select></div>
+      <div><label for="fE">End</label><select id="fE"></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="fB"> Unpaid break</label>
+    <div class="two" id="bWrap">
+      <div><label for="fBS">Break from</label><select id="fBS"></select></div>
+      <div><label for="fBE">Break to</label><select id="fBE"></select></div>
+    </div>
+    <label for="fNote">Note</label>
+    <input type="text" id="fNote" placeholder="e.g. training at SOUTH">
+    <div id="repWrap"><label>Also add on</label><div class="chips" id="fRep"></div></div>
+    <p id="fPrev"></p>
+    <div class="acts"><button type="button" class="btn" id="fDel">Delete</button><span class="sp"></span><button type="button" class="btn" id="fCancel">Cancel</button><button type="submit" class="btn pri">Save</button></div>
+  </form>
+</div>
+
+<div class="ov" id="aov">
+  <form class="md" id="amd" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <h2 id="aTitle">Manager sign in</h2>
+    <p class="sub">Staff don't need to sign in to see the schedule.</p>
+    <label for="aEmail">Email</label><input type="email" id="aEmail" autocomplete="email" required>
+    <label for="aPass">Password</label><input type="password" id="aPass" autocomplete="current-password" minlength="6" required>
+    <p id="aMsg" class="sub"></p>
+    <div class="acts"><button type="button" class="btn" id="aUp">Create account</button><span class="sp"></span><button type="button" class="btn" id="aCancel">Cancel</button><button type="submit" class="btn pri">Sign in</button></div>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const COL={S:'var(--g)',N:'var(--n)'};
+const LS='alsalam.ui';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const mondayOf=d=>addDays(d,-((d.getDay()+6)%7));
+const sh3=i=>DAYS[i].slice(0,3);
+const mon3=d=>MON[d.getMonth()].slice(0,3);
+const t12=m=>{const h=Math.floor(m/60)%24,mm=m%60,h12=h%12||12;return mm?`${h12}:${pad(mm)}`:`${h12}`};
+const tSel=m=>{if(m===1440)return'12:00 midnight';const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${pad(mm)} ${h<12?'am':'pm'}`};
+const hrs=x=>(x.e-x.s-(x.b?x.b[1]-x.b[0]:0))/60;
+const fmtH=x=>String(Math.round(x*100)/100);
+const empty=()=>[[],[],[],[],[],[],[]];
+
+/* ---- parse pasted text ---- */
+function pt(s){const[h,m='0']=s.split(':');let mm=+m;if(m.length===1)mm*=10;return(+h)*60+mm}
+function rng(a,b){let s=pt(a);if(s>=60&&s<420)s+=720;let e=pt(b);while(e<=s)e+=720;return[s,Math.min(e,1440)]}
+function parse(txt){
+  const days=empty();let d=-1,blk=0,gap=false,has=false;
+  for(const raw of txt.split(/\r?\n/)){
+    const ln=raw.replace(/[‎‏‪-‮﻿]/g,'').trim();
+    if(!ln){if(has)gap=true;continue}
+    const dm=ln.match(/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+    if(dm){d=DAYS.findIndex(x=>x.toLowerCase()===dm[1].toLowerCase());blk=0;gap=false;has=false;continue}
+    const m=ln.match(/^([^\s\d]+)\s+(\d{1,2}(?::\d{1,2})?)\s*[-–]\s*(\d{1,2}(?::\d{1,2})?)(.*)$/);
+    if(!m||d<0)continue;
+    if(gap){blk=1;gap=false}
+    has=true;
+    let rest=m[4],b=null;
+    const bm=rest.match(/\(\s*(?:break\s*)?(\d{1,2}(?::\d{1,2})?)\s*[-–]\s*(\d{1,2}(?::\d{1,2})?)\s*(?:am|pm)?\s*(?:break)?\s*\)/i);
+    if(bm){b=rng(bm[1],bm[2]);rest=rest.replace(bm[0],' ')}
+    let st=blk?'N':'S';
+    if(/north/i.test(rest)&&!/at\s+north/i.test(rest)){st='N';rest=rest.replace(/north/i,' ')}
+    else if(/south/i.test(rest)&&!/at\s+south/i.test(rest)){st='S';rest=rest.replace(/south/i,' ')}
+    const[s,e]=rng(m[2],m[3]);
+    days[d].push({n:m[1][0].toUpperCase()+m[1].slice(1),st,s,e,b,note:rest.replace(/\s+/g,' ').trim()});
+  }
+  return days;
+}
+
+/* ---- state ---- */
+let ui={};try{ui=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+const S={staff:[],stores:[{id:'S',name:'South',tag:''},{id:'N',name:'North',tag:'NORTH'}],weeks:{},cur:ui.cur||toKey(mondayOf(new Date())),tab:ui.tab||'sched'};
+let canEdit=false,user=null;
+const saveUi=()=>{try{localStorage.setItem(LS,JSON.stringify({cur:S.cur,tab:S.tab}))}catch(e){}};
+const wk=()=>S.weeks[S.cur]||empty();
+const undo=[];
+
+let tt;
+function toast(m,u){const el=$('#toast');el.innerHTML=esc(m)+(u?'<button id="tUndo">Undo</button>':'');el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),u?6000:2600)}
+function live(state,txt){$('#live').className=state;$('#liveT').textContent=txt}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Copied':'Copy blocked: select the text and copy it')}}
+
+/* ---- database ---- */
+const C=window.ALSALAM_CONFIG||{};
+const ready=C.url&&C.key&&!/YOUR_/.test(C.url+C.key)&&window.supabase;
+const sb=ready?window.supabase.createClient(C.url,C.key):null;
+const fromRow=r=>({id:r.id,n:r.staff_name,st:r.store,s:r.start_min,e:r.end_min,b:r.break_start==null?null:[r.break_start,r.break_end],note:r.note||''});
+const toRow=(x,k,d)=>({week_start:k,day:d,staff_name:x.n,store:x.st,start_min:x.s,end_min:x.e,break_start:x.b?x.b[0]:null,break_end:x.b?x.b[1]:null,note:x.note||''});
+async function fetchWeek(k){const{data,error}=await sb.from('shifts').select('*').eq('week_start',k);if(error)throw error;const days=empty();data.forEach(r=>days[r.day].push(fromRow(r)));return days}
+async function loadWeek(){if(!sb)return;const k=S.cur;try{const w=await fetchWeek(k);S.weeks[k]=w;if(k===S.cur)render();live('ok','Live · saved online')}catch(e){live('err','Can’t reach the database');console.error(e)}}
+async function loadMeta(){
+  const[st,sf]=await Promise.all([sb.from('stores').select('*').order('sort'),sb.from('staff').select('name').order('name')]);
+  if(!st.error&&st.data.length)S.stores=st.data;
+  if(!sf.error)S.staff=sf.data.map(r=>r.name);
+}
+async function run(p,okMsg,u){const{error}=await p;if(error){toast(error.message.includes('row-level')?'This account can’t edit':'Couldn’t save: '+error.message);await loadWeek();return false}await loadWeek();if(okMsg)toast(okMsg,u);return true}
+async function replaceWeek(k,days){
+  const del=await sb.from('shifts').delete().eq('week_start',k);if(del.error)return del;
+  const rows=days.flatMap((l,d)=>l.map(x=>toRow(x,k,d)));
+  return rows.length?sb.from('shifts').insert(rows):{error:null};
+}
+async function ensureStaff(names){const add=[...new Set(names)].filter(n=>!S.staff.includes(n));if(!add.length)return;await sb.from('staff').upsert(add.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true});S.staff.push(...add)}
+function snap(){undo.push({k:S.cur,w:JSON.parse(JSON.stringify(wk()))});if(undo.length>30)undo.shift()}
+async function doUndo(){const u=undo.pop();if(!u)return;S.cur=u.k;saveUi();await run(replaceWeek(u.k,u.w),'Undone')}
+
+/* ---- auth ---- */
+async function refreshAuth(){
+  const{data}=await sb.auth.getSession();user=data.session?.user||null;canEdit=false;
+  if(user){const r=await sb.rpc('is_editor');canEdit=!r.error&&r.data===true}
+  document.body.classList.toggle('ro',!canEdit);
+  $('#who').textContent=user?user.email:'';$('#authBtn').textContent=user?'Sign out':'Manager sign in';
+  if(user&&!canEdit)toast('Signed in, but this account isn’t a manager yet');
+  if(!canEdit&&S.tab==='staff')setTab('sched');
+  render();
+}
+
+/* ---- text output ---- */
+const storeOf=id=>S.stores.find(s=>s.id===id)||S.stores[0];
+const brk=x=>x.b?` (break ${t12(x.b[0])}-${t12(x.b[1])})`:'';
+const lineOf=x=>{const t=storeOf(x.st).tag;return `${x.n} ${t12(x.s)}-${t12(x.e)}${brk(x)}${x.note?' '+x.note:''}${t?' '+t:''}`};
+function weekText(){const m=fromKey(S.cur);
+  return wk().map((l,i)=>{const d=addDays(m,i);const head=`${DAYS[i]} ${MON[d.getMonth()]} ${d.getDate()}`;
+    const g=S.stores.map(st=>l.filter(x=>x.st===st.id).sort((a,b)=>a.s-b.s).map(lineOf).join('\n')).filter(Boolean);
+    return head+'\n'+(g.length?g.join('\n\n'):'Off')}).join('\n\n\n')}
+function personText(n){const m=fromKey(S.cur);
+  return `${n}, week of ${mon3(m)} ${m.getDate()}\n`+wk().map((l,i)=>{const d=addDays(m,i);const ss=l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s);
+    return `${sh3(i)} ${mon3(d)} ${d.getDate()}: `+(ss.length?ss.map(x=>{const t=storeOf(x.st).tag;return `${t12(x.s)}-${t12(x.e)}${brk(x)}${t?' '+t:''}`}).join(', '):'off')}).join('\n')}
+
+/* ---- render ---- */
+const A0=420,A1=1380;const pct=m=>Math.max(0,Math.min(100,(m-A0)/(A1-A0)*100));
+function clashes(l){const c=new Set();for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(a.n===b.n&&a.s<b.e&&b.s<a.e){c.add(a.id);c.add(b.id)}}return c}
+function renderHead(){const m=fromKey(S.cur),e=addDays(m,6);
+  $('#wkLabel').textContent=m.getMonth()===e.getMonth()?`${mon3(m)} ${m.getDate()} – ${e.getDate()}, ${e.getFullYear()}`:`${mon3(m)} ${m.getDate()} – ${mon3(e)} ${e.getDate()}, ${e.getFullYear()}`;
+  const all=wk().flat();$('#stH').textContent=fmtH(all.reduce((a,x)=>a+hrs(x),0));$('#stS').textContent=all.length;$('#stP').textContent=new Set(all.map(x=>x.n)).size}
+function renderDays(){const m=fromKey(S.cur),todayK=toKey(new Date());
+  $('#days').innerHTML=wk().map((l,i)=>{const d=addDays(m,i),c=clashes(l);
+    const secs=S.stores.map(st=>{const ss=l.filter(x=>x.st===st.id).sort((a,b)=>a.s-b.s);if(!ss.length)return'';
+      return `<div class="st" style="--c:${COL[st.id]||'var(--mute)'}"><h3><i></i>${esc(st.name)} · ${ss.length}</h3>${ss.map(x=>`<button class="sh" data-d="${i}" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><span class="t">${t12(x.s)}–${t12(x.e)}</span>${x.b?`<span class="nt">Break ${t12(x.b[0])}–${t12(x.b[1])}</span>`:''}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}${c.has(x.id)?'<span class="nt w">Double-booked</span>':''}<span class="trk"><span style="left:${pct(x.s)}%;width:${pct(x.e)-pct(x.s)}%"></span>${x.b?`<em style="left:${pct(x.b[0])}%;width:${pct(x.b[1])-pct(x.b[0])}%"></em>`:''}</span></button>`).join('')}</div>`}).join('');
+    const h=l.reduce((a,x)=>a+hrs(x),0);
+    return `<section class="day${toKey(d)===todayK?' now':''}"><div class="dh"><div><h2>${DAYS[i]}</h2><small>${mon3(d)} ${d.getDate()} · ${fmtH(h)} h</small></div><button class="btn eo" data-add="${i}">+ Add</button></div>${secs||'<p class="empty">No shifts</p>'}${l.length?'<div class="axis"><span>7am</span><span>11am</span><span>3pm</span><span>7pm</span><span>11pm</span></div>':''}</section>`}).join('')}
+function renderPeople(){const w=wk();
+  const names=[...new Set([...S.staff,...w.flat().map(x=>x.n)])];
+  const rows=names.map(n=>{const per=w.map(l=>l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s));const all=per.flat();
+    const hS=all.filter(x=>x.st==='S').reduce((a,x)=>a+hrs(x),0),hN=all.filter(x=>x.st!=='S').reduce((a,x)=>a+hrs(x),0);return{n,per,hS,hN,t:hS+hN}}).sort((a,b)=>b.t-a.t);
+  const max=Math.max(1,...rows.map(r=>r.t));
+  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}-${t12(x.e)}`).join('<br>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<button class="btn" data-copyp="${esc(r.n)}" style="margin-top:12px;width:100%">Copy ${esc(r.n)}'s week</button>`:''}</article>`).join('')}
+function renderStaff(){
+  $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><button class="btn" data-del="${i}">Remove</button></div>`).join('');
+  $('#storeList').innerHTML=S.stores.map((s,i)=>`<div class="srow"><input type="text" id="stn${i}" value="${esc(s.name)}" data-stn="${i}" aria-label="Store name"><input type="text" id="stt${i}" value="${esc(s.tag)}" data-stt="${i}" aria-label="Text label" placeholder="No label"></div>`).join('')}
+function render(){renderHead();renderDays();renderPeople();$('#out').value=weekText();renderStaff();$('#undo').disabled=!undo.length}
+function setTab(v){S.tab=v;saveUi();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+function goWeek(k){S.cur=k;saveUi();render();loadWeek()}
+
+/* ---- shift editor ---- */
+let ed=null;
+const opts=(a,b)=>{let h='';for(let m=a;m<=b;m+=15)h+=`<option value="${m}">${tSel(m)}</option>`;return h};
+['#fS','#fBS'].forEach(s=>$(s).innerHTML=opts(360,1425));['#fE','#fBE'].forEach(s=>$(s).innerHTML=opts(375,1440));
+function setSel(el,v){if(![...el.options].some(o=>+o.value===v))el.add(new Option(tSel(v),v));el.value=String(v)}
+function seg(){$('#fSt').innerHTML=S.stores.map(s=>`<button type="button" class="btn" data-st="${esc(s.id)}" style="--c:${COL[s.id]||'var(--ink)'}" aria-pressed="${ed.st===s.id}">${esc(s.name)}</button>`).join('')}
+function chips(){$('#fRep').innerHTML=DAYS.map((d,i)=>`<button type="button" data-rep="${i}" aria-pressed="${ed.rep.has(i)}">${d.slice(0,3)}</button>`).join('')}
+function prev(){const s=+$('#fS').value,e=+$('#fE').value;const b=$('#fB').checked?(+$('#fBE').value)-(+$('#fBS').value):0;
+  $('#fPrev').textContent=e>s?`${fmtH((e-s-Math.max(0,b))/60)} hours · ${tSel(s)} to ${tSel(e)}`:'End is before start';
+  $('#bWrap').hidden=!$('#fB').checked;$('#fNew').hidden=$('#fName').value!=='__new'}
+function openEd(d,id){if(!canEdit)return;const x=id?wk()[d].find(s=>s.id===id):null;ed={d,id,st:x?x.st:'S',rep:new Set([d])};
+  const names=[...S.staff];if(x&&!names.includes(x.n))names.push(x.n);
+  $('#fName').innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+'<option value="__new">Add new person…</option>';
+  $('#fName').value=x?x.n:(names[0]||'__new');$('#fNew').value='';
+  setSel($('#fS'),x?x.s:540);setSel($('#fE'),x?x.e:1020);$('#fB').checked=!!(x&&x.b);setSel($('#fBS'),x&&x.b?x.b[0]:900);setSel($('#fBE'),x&&x.b?x.b[1]:960);$('#fNote').value=x?x.note:'';
+  $('#edTitle').textContent=`${x?'Edit shift':'New shift'} · ${DAYS[d]}`;$('#fDel').hidden=!x;$('#repWrap').hidden=!!x;
+  seg();chips();prev();$('#ov').classList.add('on');$('#fName').focus()}
+const closeEd=()=>{$('#ov').classList.remove('on');ed=null};
+async function saveEd(){let n=$('#fName').value;
+  if(n==='__new'){n=$('#fNew').value.trim();if(!n){toast('Type a name');return}n=n[0].toUpperCase()+n.slice(1)}
+  const s=+$('#fS').value,e=+$('#fE').value;if(e<=s){toast('End must be after start');return}
+  let b=null;if($('#fB').checked){b=[+$('#fBS').value,+$('#fBE').value];if(!(b[0]>=s&&b[1]<=e&&b[1]>b[0])){toast('Break must sit inside the shift');return}}
+  const x={n,st:ed.st,s,e,b,note:$('#fNote').value.trim()};const{d,id,rep}=ed;
+  snap();closeEd();await ensureStaff([n]);
+  if(id)await run(sb.from('shifts').update({...toRow(x,S.cur,d),updated_at:new Date().toISOString()}).eq('id',id),'Shift updated',true);
+  else await run(sb.from('shifts').insert([...rep].map(dd=>toRow(x,S.cur,dd))),`Added on ${rep.size} day${rep.size>1?'s':''}`,true)}
+
+function openAuth(){$('#aMsg').textContent='';$('#aov').classList.add('on');$('#aEmail').focus()}
+const closeAuth=()=>$('#aov').classList.remove('on');
+
+/* ---- events ---- */
+$('#md').addEventListener('submit',e=>{e.preventDefault();saveEd()});
+$('#amd').addEventListener('submit',async e=>{e.preventDefault();$('#aMsg').textContent='Signing in…';
+  const{error}=await sb.auth.signInWithPassword({email:$('#aEmail').value.trim(),password:$('#aPass').value});
+  if(error){$('#aMsg').textContent=error.message;return}closeAuth();$('#aPass').value=''});
+['#fS','#fE','#fB','#fBS','#fBE','#fName'].forEach(s=>$(s).addEventListener('change',prev));
+['#ov','#aov'].forEach(s=>$(s).addEventListener('click',e=>{if(e.target===$(s)){closeEd();closeAuth()}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEd();closeAuth()}});
+document.addEventListener('change',async e=>{const t=e.target,ds=t.dataset;if(!canEdit)return;
+  if(ds.ren!=null){const old=S.staff[+ds.ren],nw=t.value.trim();if(!nw||nw===old){t.value=old;return}
+    const a=await sb.from('staff').update({name:nw}).eq('name',old);if(a.error){toast('Couldn’t rename: '+a.error.message);t.value=old;return}
+    await sb.from('shifts').update({staff_name:nw}).eq('staff_name',old);await loadMeta();await loadWeek();toast(`Renamed to ${nw}`)}
+  else if(ds.stn!=null||ds.stt!=null){const i=+(ds.stn??ds.stt),s=S.stores[i];const patch=ds.stn!=null?{name:t.value.trim()||s.name}:{tag:t.value.trim()};
+    const r=await sb.from('stores').update(patch).eq('id',s.id);if(r.error){toast('Couldn’t save');return}Object.assign(s,patch);render()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.v)setTab(ds.v);
+  else if(ds.add!=null)openEd(+ds.add,null);
+  else if(t.classList.contains('sh'))openEd(+ds.d,ds.id);
+  else if(ds.copyp)copy(personText(ds.copyp));
+  else if(ds.st){ed.st=ds.st;seg()}
+  else if(ds.rep!=null){const d=+ds.rep;if(d===ed.d)return;ed.rep.has(d)?ed.rep.delete(d):ed.rep.add(d);chips()}
+  else if(ds.del!=null){const n=S.staff[+ds.del];const r=await sb.from('staff').delete().eq('name',n);if(r.error){toast('Couldn’t remove');return}await loadMeta();render();toast(`${n} removed from staff (their shifts stay)`)}
+  else switch(t.id){
+    case'prev':case'next':goWeek(toKey(addDays(fromKey(S.cur),t.id==='prev'?-7:7)));break;
+    case'today':goWeek(toKey(mondayOf(new Date())));break;
+    case'undo':case'tUndo':doUndo();break;
+    case'fCancel':closeEd();break;
+    case'fDel':{const id=ed.id;snap();closeEd();await run(sb.from('shifts').delete().eq('id',id),'Shift deleted',true);break}
+    case'cpPrev':{let p;try{p=await fetchWeek(toKey(addDays(fromKey(S.cur),-7)))}catch(_){toast('Couldn’t load last week');break}
+      if(!p.flat().length){toast('Last week has no shifts');break}snap();await run(replaceWeek(S.cur,p),'Copied last week',true);break}
+    case'clr':if(!wk().flat().length){toast('Week is already empty');break}snap();await run(sb.from('shifts').delete().eq('week_start',S.cur),'Week cleared',true);break;
+    case'cpTxt':case'cpOut':copy(weekText());break;
+    case'imp':{const days=parse($('#inp').value);const c=days.flat().length;if(!c){toast('No shifts found in that text');break}
+      snap();await ensureStaff(days.flat().map(x=>x.n));if(await run(replaceWeek(S.cur,days),`Imported ${c} shifts`,true))$('#inp').value='';break}
+    case'addStaff':{const n=$('#newStaff').value.trim();if(!n)break;if(S.staff.includes(n)){toast('Already on staff');break}
+      const r=await sb.from('staff').insert({name:n});if(r.error){toast('Couldn’t add');break}$('#newStaff').value='';await loadMeta();render();break}
+    case'authBtn':if(user){await sb.auth.signOut()}else openAuth();break;
+    case'aCancel':closeAuth();break;
+    case'aUp':{const email=$('#aEmail').value.trim(),password=$('#aPass').value;if(!email||password.length<6){$('#aMsg').textContent='Enter an email and a password of 6+ characters';break}
+      const{data,error}=await sb.auth.signUp({email,password});
+      $('#aMsg').textContent=error?error.message:(data.session?'Account created.':'Check your email to confirm the account, then sign in.');break}
+  }});
+$('#newStaff').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addStaff').click()});
+
+/* ---- start ---- */
+setTab(S.tab==='staff'?'sched':S.tab);render();
+if(!sb){$('#setup').hidden=false;live('err','Not connected')}
+else{
+  loadMeta().then(()=>{render();return loadWeek()}).catch(()=>live('err','Can’t reach the database'));
+  refreshAuth();
+  sb.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0));
+  let rt;const again=()=>{clearTimeout(rt);rt=setTimeout(()=>{loadMeta().then(loadWeek)},300)};
+  sb.channel('schedule').on('postgres_changes',{event:'*',schema:'public',table:'shifts'},again)
+    .on('postgres_changes',{event:'*',schema:'public',table:'staff'},again)
+    .on('postgres_changes',{event:'*',schema:'public',table:'stores'},again).subscribe();
+}
+}
+</script>
+</body>
+</html>
