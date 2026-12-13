@@ -132,7 +132,12 @@ input:disabled{opacity:.7}
 @media(max-width:480px){.acts .btn{flex:1}.acts .sp{display:none}.md{max-height:88vh}}
 #fDel{color:var(--warn)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
-a.btn.wa{background:#25d366;border-color:#25d366;color:#06301a}
+a.btn.wa{background:#25d366;border-color:#25d366;color:#06301a;white-space:nowrap}
+.btn{white-space:nowrap}
+.srow.staff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px;gap:8px}
+.btn.rm{padding:0;color:var(--warn)}
+.btn.rm.armed{background:var(--warn);border-color:var(--warn);color:#fff}
+body.ro .pa{grid-template-columns:1fr}
 .pa{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:12px}
 input[type=tel]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:16px}
 @media(max-width:520px){#staffList .srow{flex-wrap:wrap}#staffList .srow input{flex:1 1 40%}}
@@ -378,9 +383,9 @@ function renderPeople(){const w=wk();
   const rows=names.map(n=>{const per=w.map(l=>l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s));const all=per.flat();
     const hS=all.filter(x=>x.st==='S').reduce((a,x)=>a+hrs(x),0),hN=all.filter(x=>x.st!=='S').reduce((a,x)=>a+hrs(x),0);return{n,per,hS,hN,t:hS+hN}}).sort((a,b)=>b.t-a.t);
   const max=Math.max(1,...rows.map(r=>r.t));
-  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}–<br>${t12(x.e)}`).join('<hr>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<div class="pa"><button class="btn" data-copyp="${esc(r.n)}">Copy</button><a class="btn wa eo" href="${esc(wa(personText(r.n),S.phones[r.n]))}" target="_blank" rel="noopener">WhatsApp ${esc(r.n)}${S.phones[r.n]?'':' (pick chat)'}</a></div>`:''}</article>`).join('')}
+  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}–<br>${t12(x.e)}`).join('<hr>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<div class="pa"><button class="btn" data-copyp="${esc(r.n)}">Copy</button><a class="btn wa eo" href="${esc(wa(personText(r.n),S.phones[r.n]))}" target="_blank" rel="noopener">WhatsApp</a></div>${S.phones[r.n]?'':'<p class="sub eo" style="margin-top:6px">No number saved, so WhatsApp will ask you to pick the chat.</p>'}`:''}</article>`).join('')}
 function renderStaff(){
-  $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><input type="tel" id="sp${i}" value="${esc(S.phones[n]||'')}" data-ph="${i}" aria-label="${esc(n)}'s WhatsApp number" placeholder="WhatsApp number" inputmode="tel"><button class="btn" data-del="${i}">Remove</button></div>`).join('');
+  $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow staff"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><input type="tel" id="sp${i}" value="${esc(S.phones[n]||'')}" data-ph="${i}" aria-label="${esc(n)}'s WhatsApp number" placeholder="WhatsApp number" inputmode="tel"><button class="btn rm" data-del="${i}" aria-label="Remove ${esc(n)}">✕</button></div>`).join('');
   $('#storeList').innerHTML=S.stores.map((s,i)=>`<div class="srow"><input type="text" id="stn${i}" value="${esc(s.name)}" data-stn="${i}" aria-label="Store name"><input type="text" id="stt${i}" value="${esc(s.tag)}" data-stt="${i}" aria-label="Text label" placeholder="No label"></div>`).join('')}
 function render(){renderHead();renderDays();renderPeople();$('#out').value=weekText();$('#waWeek').href=wa(weekText());renderStaff();$('#undo').disabled=!undo.length}
 function setTab(v){S.tab=v;saveUi();document.body.classList.toggle('sched',v==='sched');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
@@ -439,6 +444,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   else if(ds.jump!=null){const el=$('#day'+ds.jump);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   else if(ds.st){ed.st=ds.st;seg()}
   else if(ds.rep!=null){const d=+ds.rep;if(d===ed.d)return;ed.rep.has(d)?ed.rep.delete(d):ed.rep.add(d);chips()}
+  else if(ds.del!=null&&!t.classList.contains('armed')){t.classList.add('armed');t.textContent='?';t.setAttribute('aria-label','Tap again to remove');toast('Tap again to remove');setTimeout(()=>{t.classList.remove('armed');t.textContent='✕'},3000)}
   else if(ds.del!=null){const n=S.staff[+ds.del];if(await write({op:'staffRemove',name:n},`${n} removed from staff (their shifts stay)`)){await loadMeta();render()}}
   else switch(t.id){
     case'prev':case'next':goWeek(toKey(addDays(fromKey(S.cur),t.id==='prev'?-7:7)));break;
