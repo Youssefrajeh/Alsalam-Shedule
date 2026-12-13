@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alsalam shift schedule</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e9c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alsalam shifts">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -26,24 +31,36 @@ button{cursor:pointer}
 body.ro .eo{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:var(--g);color:#fff;padding-top:16px}
-.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{height:64px;width:auto;background:#fff;border-radius:14px;padding:4px 8px;display:block}
+header{background:var(--g);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{flex:1;font-size:clamp(24px,5vw,42px)}
+.logo{height:clamp(48px,9vw,64px);width:auto;background:#fff;border-radius:12px;padding:3px 6px;display:block}
 .auth{display:flex;align-items:center;gap:8px;font-size:14px}
-.auth button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-top:10px}
-header h1{font-size:clamp(30px,5vw,46px)}
-.wk{display:flex;align-items:center;gap:8px;margin-top:12px}
-.wk button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:24px;line-height:1}
-#wkLabel{font-weight:600;font-size:18px;min-width:13ch;text-align:center}
-#today{width:auto!important;border-radius:22px!important;padding:0 14px;font-size:15px!important;font-weight:600}
-.stats{display:flex;gap:clamp(18px,4vw,36px)}
-.stats div{display:flex;flex-direction:column}
-.stats .fig{font-size:clamp(32px,5vw,48px);font-weight:700}
+.auth button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600;white-space:nowrap}
+.stats{display:flex;gap:clamp(20px,5vw,40px);margin-top:10px}
+.stats div{display:flex;align-items:baseline;gap:6px}
+.stats .fig{font-size:clamp(28px,5vw,44px);font-weight:700}
 .stats span:last-child{font-size:14px;opacity:.9}
-nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
-nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;font-weight:600}
+.stick{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.wk{display:flex;align-items:center;gap:8px;padding-top:6px}
+.wk>button{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;line-height:1}
+#wkBtn{flex:1;border:0;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:44px;justify-content:center;white-space:nowrap}
+#wkLabel{font-weight:600;font-size:18px}
+#wkRel{font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;min-height:46px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;font-weight:600}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.dstrip{display:none;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line)}
+body.sched .dstrip{display:grid}
+.dstrip button{min-height:48px;border:0;border-radius:10px;background:var(--mist);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:13px;padding:4px 0}
+.dstrip b{font-size:16px}
+.dstrip button.now{background:var(--g);color:#fff}
+.dstrip button.off{background:transparent;color:var(--mute);border:1px dashed var(--line)}
+@media(min-width:1000px){body.sched .dstrip{display:none}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active,a.btn:active{transform:scale(.97)}
+.day{scroll-margin-top:var(--stickH,160px)}
+@media(max-width:600px){.auth #who,.auth .lg{display:none}.days{margin-top:10px}.bar .btn{flex:1}}
 
 main{padding-block:18px 56px}
 .view{display:none}.view.on{display:block}
@@ -85,6 +102,7 @@ body.ro .sh{cursor:default}
 .wd div{background:var(--mist);border-radius:8px;padding:6px 1px;line-height:1.3;border-top:3px solid var(--c)}
 .wd div.off{background:transparent;color:var(--mute);border:1px dashed var(--line)}
 .wd b{display:block;font-weight:600}
+.wd hr{border:0;border-top:1px solid var(--line);margin:3px 4px}
 
 .cols,.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
 .cols h2,.grid2 h2{font-size:24px;margin-bottom:8px}
@@ -111,6 +129,7 @@ input:disabled{opacity:.7}
 #fPrev{font-weight:600;color:var(--g);margin:14px 0 0}
 #aMsg{margin:12px 0 0;font-size:14px}
 .acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.acts .sp{flex:1}
+@media(max-width:480px){.acts .btn{flex:1}.acts .sp{display:none}.md{max-height:88vh}}
 #fDel{color:var(--warn)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 a.btn.wa{background:#25d366;border-color:#25d366;color:#06301a}
@@ -127,21 +146,26 @@ input[type=tel]{width:100%;min-height:44px;border:1px solid var(--line);border-r
 <header class="band"><div class="wrap">
   <div class="brand">
     <img class="logo" src="logo.png" alt="Al Salam Supermarket">
-    <div class="auth"><span id="who"></span><button id="authBtn">Manager sign in</button></div>
+    <h1>Shift schedule</h1>
+    <div class="auth"><span id="who"></span><button id="authBtn"><span class="lg">Manager </span>sign in</button></div>
   </div>
-  <div class="top">
-    <div>
-      <h1>Shift schedule</h1>
-      <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wkLabel"></span><button id="next" aria-label="Next week">›</button><button id="today">This week</button></div>
-    </div>
-    <div class="stats">
-      <div><span class="fig" id="stH">0</span><span>hours</span></div>
-      <div><span class="fig" id="stS">0</span><span>shifts</span></div>
-      <div><span class="fig" id="stP">0</span><span>people</span></div>
-    </div>
+  <div class="stats">
+    <div><span class="fig" id="stH">0</span><span>hours</span></div>
+    <div><span class="fig" id="stS">0</span><span>shifts</span></div>
+    <div><span class="fig" id="stP">0</span><span>people</span></div>
+  </div>
+</div></header>
+
+<div class="stick" id="stick"><div class="band"><div class="wrap">
+  <div class="wk">
+    <button id="prev" aria-label="Previous week">‹</button>
+    <button id="wkBtn" aria-label="Go to this week"><span id="wkLabel"></span><small id="wkRel"></small></button>
+    <button id="next" aria-label="Next week">›</button>
   </div>
   <nav role="tablist"><button data-v="sched" role="tab">Schedule</button><button data-v="people" role="tab">Hours</button><button data-v="text" role="tab">Text</button><button data-v="staff" role="tab" class="eo">Staff</button></nav>
-</div></header>
+</div></div>
+<div class="dstrip band" id="dstrip"></div>
+</div>
 
 <main class="band"><div class="wrap">
 
@@ -315,7 +339,7 @@ async function doUndo(){const u=undo.pop();if(!u)return;S.cur=u.k;saveUi();await
 
 /* ---- manager sign-in ---- */
 function setManager(on,forget){canEdit=on;if(forget){token='';try{localStorage.removeItem(TK)}catch(e){}}
-  document.body.classList.toggle('ro',!canEdit);$('#who').textContent=canEdit?'Manager':'';$('#authBtn').textContent=canEdit?'Sign out':'Manager sign in';
+  document.body.classList.toggle('ro',!canEdit);$('#who').textContent=canEdit?'Manager':'';$('#authBtn').innerHTML=canEdit?'Sign out':'<span class="lg">Manager </span>sign in';
   if(!canEdit&&S.tab==='staff')setTab('sched');render()}
 async function checkToken(){if(!token)return;try{await api('/api/login');setManager(true);loadMeta().then(render)}catch(e){if(e.status===401)setManager(false,true)}}
 
@@ -337,25 +361,29 @@ const wa=(text,phone)=>`https://wa.me/${phone||''}?text=${encodeURIComponent(tex
 const A0=420,A1=1380;const pct=m=>Math.max(0,Math.min(100,(m-A0)/(A1-A0)*100));
 function clashes(l){const c=new Set();for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];if(a.n===b.n&&a.s<b.e&&b.s<a.e){c.add(a.id);c.add(b.id)}}return c}
 function renderHead(){const m=fromKey(S.cur),e=addDays(m,6);
-  $('#wkLabel').textContent=m.getMonth()===e.getMonth()?`${mon3(m)} ${m.getDate()} – ${e.getDate()}, ${e.getFullYear()}`:`${mon3(m)} ${m.getDate()} – ${mon3(e)} ${e.getDate()}, ${e.getFullYear()}`;
+  $('#wkLabel').textContent=m.getMonth()===e.getMonth()?`${mon3(m)} ${m.getDate()} – ${e.getDate()}`:`${mon3(m)} ${m.getDate()} – ${mon3(e)} ${e.getDate()}`;
+  const diff=Math.round((m-mondayOf(new Date()))/6048e5);
+  $('#wkRel').textContent=diff===0?'This week':diff===1?'Next week':diff===-1?'Last week':diff>1?`In ${diff} weeks · ${e.getFullYear()}`:`${-diff} weeks ago · ${e.getFullYear()}`;
+  const todayK=toKey(new Date());
+  $('#dstrip').innerHTML=wk().map((l,i)=>{const d=addDays(m,i);return `<button data-jump="${i}" class="${toKey(d)===todayK?'now':l.length?'':'off'}" aria-label="${DAYS[i]} ${mon3(d)} ${d.getDate()}">${sh3(i)}<b>${d.getDate()}</b></button>`}).join('');
   const all=wk().flat();$('#stH').textContent=fmtH(all.reduce((a,x)=>a+hrs(x),0));$('#stS').textContent=all.length;$('#stP').textContent=new Set(all.map(x=>x.n)).size}
 function renderDays(){const m=fromKey(S.cur),todayK=toKey(new Date());
   $('#days').innerHTML=wk().map((l,i)=>{const d=addDays(m,i),c=clashes(l);
     const secs=S.stores.map(st=>{const ss=l.filter(x=>x.st===st.id).sort((a,b)=>a.s-b.s);if(!ss.length)return'';
       return `<div class="st" style="--c:${COL[st.id]||'var(--mute)'}"><h3><i></i>${esc(st.name)} · ${ss.length}</h3>${ss.map(x=>`<button class="sh" data-d="${i}" data-id="${esc(x.id)}"><b>${esc(x.n)}</b><span class="t">${t12(x.s)}–${t12(x.e)}</span>${x.b?`<span class="nt">Break ${t12(x.b[0])}–${t12(x.b[1])}</span>`:''}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}${c.has(x.id)?'<span class="nt w">Double-booked</span>':''}<span class="trk"><span style="left:${pct(x.s)}%;width:${pct(x.e)-pct(x.s)}%"></span>${x.b?`<em style="left:${pct(x.b[0])}%;width:${pct(x.b[1])-pct(x.b[0])}%"></em>`:''}</span></button>`).join('')}</div>`}).join('');
     const h=l.reduce((a,x)=>a+hrs(x),0);
-    return `<section class="day${toKey(d)===todayK?' now':''}"><div class="dh"><div><h2>${DAYS[i]}</h2><small>${mon3(d)} ${d.getDate()} · ${fmtH(h)} h</small></div><button class="btn eo" data-add="${i}">+ Add</button></div>${secs||'<p class="empty">No shifts</p>'}${l.length?'<div class="axis"><span>7am</span><span>11am</span><span>3pm</span><span>7pm</span><span>11pm</span></div>':''}</section>`}).join('')}
+    return `<section class="day${toKey(d)===todayK?' now':''}" id="day${i}"><div class="dh"><div><h2>${DAYS[i]}</h2><small>${mon3(d)} ${d.getDate()} · ${fmtH(h)} h</small></div><button class="btn eo" data-add="${i}">+ Add</button></div>${secs||'<p class="empty">No shifts</p>'}${l.length?'<div class="axis"><span>7am</span><span>11am</span><span>3pm</span><span>7pm</span><span>11pm</span></div>':''}</section>`}).join('')}
 function renderPeople(){const w=wk();
   const names=[...new Set([...S.staff,...w.flat().map(x=>x.n)])];
   const rows=names.map(n=>{const per=w.map(l=>l.filter(x=>x.n===n).sort((a,b)=>a.s-b.s));const all=per.flat();
     const hS=all.filter(x=>x.st==='S').reduce((a,x)=>a+hrs(x),0),hN=all.filter(x=>x.st!=='S').reduce((a,x)=>a+hrs(x),0);return{n,per,hS,hN,t:hS+hN}}).sort((a,b)=>b.t-a.t);
   const max=Math.max(1,...rows.map(r=>r.t));
-  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}-${t12(x.e)}`).join('<br>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<div class="pa"><button class="btn" data-copyp="${esc(r.n)}">Copy</button><a class="btn wa eo" href="${esc(wa(personText(r.n),S.phones[r.n]))}" target="_blank" rel="noopener">WhatsApp ${esc(r.n)}${S.phones[r.n]?'':' (pick chat)'}</a></div>`:''}</article>`).join('')}
+  $('#pp').innerHTML=rows.map(r=>`<article class="pc"><div class="hd"><h2>${esc(r.n)}</h2><span class="fig">${fmtH(r.t)}</span><span>h</span></div><div class="hb"><span style="--c:var(--g);width:${r.hS/max*100}%"></span><span style="--c:var(--n);width:${r.hN/max*100}%"></span></div><p class="sub">${r.t?[r.hS?`${esc(storeOf('S').name)} ${fmtH(r.hS)} h`:'',r.hN?`${esc(storeOf('N').name)} ${fmtH(r.hN)} h`:''].filter(Boolean).join(' · '):'Not scheduled this week'}</p><div class="wd">${r.per.map((l,i)=>l.length?`<div style="--c:${COL[l[0].st]}"><b>${sh3(i)}</b>${l.map(x=>`${t12(x.s)}–<br>${t12(x.e)}`).join('<hr>')}</div>`:`<div class="off"><b>${sh3(i)}</b>off</div>`).join('')}</div>${r.t?`<div class="pa"><button class="btn" data-copyp="${esc(r.n)}">Copy</button><a class="btn wa eo" href="${esc(wa(personText(r.n),S.phones[r.n]))}" target="_blank" rel="noopener">WhatsApp ${esc(r.n)}${S.phones[r.n]?'':' (pick chat)'}</a></div>`:''}</article>`).join('')}
 function renderStaff(){
   $('#staffList').innerHTML=S.staff.map((n,i)=>`<div class="srow"><input type="text" id="sn${i}" value="${esc(n)}" data-ren="${i}" aria-label="Name"><input type="tel" id="sp${i}" value="${esc(S.phones[n]||'')}" data-ph="${i}" aria-label="${esc(n)}'s WhatsApp number" placeholder="WhatsApp number" inputmode="tel"><button class="btn" data-del="${i}">Remove</button></div>`).join('');
   $('#storeList').innerHTML=S.stores.map((s,i)=>`<div class="srow"><input type="text" id="stn${i}" value="${esc(s.name)}" data-stn="${i}" aria-label="Store name"><input type="text" id="stt${i}" value="${esc(s.tag)}" data-stt="${i}" aria-label="Text label" placeholder="No label"></div>`).join('')}
 function render(){renderHead();renderDays();renderPeople();$('#out').value=weekText();$('#waWeek').href=wa(weekText());renderStaff();$('#undo').disabled=!undo.length}
-function setTab(v){S.tab=v;saveUi();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+function setTab(v){S.tab=v;saveUi();document.body.classList.toggle('sched',v==='sched');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
 function goWeek(k){S.cur=k;saveUi();render();loadWeek()}
 
 /* ---- shift editor ---- */
@@ -408,12 +436,13 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   else if(ds.add!=null)openEd(+ds.add,null);
   else if(t.classList.contains('sh'))openEd(+ds.d,ds.id);
   else if(ds.copyp)copy(personText(ds.copyp));
+  else if(ds.jump!=null){const el=$('#day'+ds.jump);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   else if(ds.st){ed.st=ds.st;seg()}
   else if(ds.rep!=null){const d=+ds.rep;if(d===ed.d)return;ed.rep.has(d)?ed.rep.delete(d):ed.rep.add(d);chips()}
   else if(ds.del!=null){const n=S.staff[+ds.del];if(await write({op:'staffRemove',name:n},`${n} removed from staff (their shifts stay)`)){await loadMeta();render()}}
   else switch(t.id){
     case'prev':case'next':goWeek(toKey(addDays(fromKey(S.cur),t.id==='prev'?-7:7)));break;
-    case'today':goWeek(toKey(mondayOf(new Date())));break;
+    case'wkBtn':goWeek(toKey(mondayOf(new Date())));break;
     case'undo':case'tUndo':doUndo();break;
     case'fCancel':closeEd();break;
     case'fDel':{const id=ed.id;snap();closeEd();await write({op:'delete',id},'Shift deleted',true);break}
@@ -431,10 +460,14 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
 $('#newStaff').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addStaff').click()});
 
 /* ---- start ---- */
+const stickRO=new ResizeObserver(()=>{const hgt=$('#stick').offsetHeight;document.documentElement.style.setProperty('--stickH',(hgt+8)+'px')});stickRO.observe($('#stick'));
+let scrolledToday=false;
+function toToday(){if(scrolledToday||innerWidth>=1000||S.tab!=='sched')return;const m=fromKey(S.cur),i=Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-m)/864e5);
+  if(i>=0&&i<7&&wk().flat().length){scrolledToday=true;const el=$('#day'+i);if(el)el.scrollIntoView({block:'start'})}}
 setTab(S.tab==='staff'?'sched':S.tab);render();
 loadMeta().then(()=>{render();return loadWeek()}).then(async()=>{
   // Nothing posted for this week yet? Open next week if it has shifts.
-  if(wk().flat().length)return;const nk=toKey(addDays(fromKey(S.cur),7));
+  if(wk().flat().length){toToday();return}const nk=toKey(addDays(fromKey(S.cur),7));
   try{const n=await fetchWeek(nk);if(n.flat().length){S.weeks[nk]=n;goWeek(nk)}}catch(e){}
 }).catch(()=>live('err','Can’t reach the server'));
 checkToken();
